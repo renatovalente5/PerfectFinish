@@ -37,7 +37,7 @@ aparece acima dos resultados orgânicos**. Nenhum trabalho no site compete com
 isso. E há aqui uma urgência: **a morada mudou 12 km** e enquanto a ficha
 mostrar a antiga, cada pesquisa manda gente ao sítio errado.
 
-- [ ] Actualizar a morada para *Estrada Nacional 242, n.º 113 — Pavilhão D, 2400-446 Leiria*
+- [ ] Actualizar a morada para *Estrada Nacional 242, n.º 1193 — Armazém D, Barosa, 2400-431 Leiria*
 - [ ] Confirmar a nova localização (o Google costuma pedir prova)
 - [ ] Pôr o site: `https://perfectfinishstudio.pt`
 - [ ] Declarar os serviços (os 13 estão em `data/lista-servicos.json`)

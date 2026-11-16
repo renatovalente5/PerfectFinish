@@ -193,10 +193,9 @@ auditoria passa a zero erros e zero avisos.
    Lda.») e o mapa mostraria esse nome. Quando o cliente actualizar a morada no
    Google Business Profile dele, trocar `morada.mapa` e `google.incorporar` pela
    ficha própria — aí o mapa passa a mostrar «Perfect Finish Studio».
-2. **O número da morada.** O cliente escreveu «Estr. Nacional 242 113». Ficou
-   como «n.º 113», que é a leitura mais provável (é a forma como o Google
-   formata moradas, e um código postal de cidade não combina com um marco
-   quilométrico). Confirmar que não é «km 113».
+2. **A morada.** Corrigida pelo cliente a 16 nov 2026: «Estrada nacional 242,
+   armazem D 1193, C. Postal 2400-431, Barosa - Leiria» (antes estava «n.º 113 —
+   Pavilhão D, 2400-446», uma leitura nossa de «Estr. Nacional 242 113»).
 3. **Preços da loja.** Estão todos como «Sob consulta». Os produtos foram
    propostos por nós; confirmar quais existem mesmo e a que preço (por lei,
    preço final com IVA).
