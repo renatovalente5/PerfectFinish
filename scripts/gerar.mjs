@@ -1156,7 +1156,7 @@ function blocoContactos() {
       <div class="mapa__convite">
        <p><strong>Mapa do Google</strong><br>Carregar o mapa envia o seu endereço IP para a Google. Só o fazemos com a sua autorização.</p>
        <button class="botao botao--linha" type="button" data-carregar-mapa>Carregar o mapa</button>
-       <p style="font-size:var(--t--2)"><a href="${esc(D.morada.mapa)}" target="_blank" rel="noopener">…ou abrir directamente no Google Maps →</a></p>
+       <p style="font-size:var(--t--2)"><a href="${esc(D.morada.mapa)}" target="_blank" rel="noopener">…ou abrir diretamente no Google Maps →</a></p>
       </div>
      </div>
      <a class="mapa__abrir" href="${esc(D.morada.mapa)}" target="_blank" rel="noopener">
