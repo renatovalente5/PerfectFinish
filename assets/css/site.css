@@ -25,6 +25,11 @@
 
 /* ---------------------------------------------------------------- 01 fichas */
 :root {
+  /* «light dark» (aqui e na meta do gerar.mjs), sem nenhum estilo escuro: o navegador das apps da Meta no Android,
+     com o telemóvel em modo escuro, escurece sozinho as páginas que não o dizem («only light» não chega). Como as
+     cores do site são todas explícitas, ele fica claro; o que o browser desenharia em escuro é desenhado aqui. */
+  color-scheme: light dark;
+
   /* OURO — medido nos píxeis interiores do logótipo do cliente. As bordas
      suavizadas do PDF enganam a leitura e puxam tudo para cima; o #D4B756 que
      salta à vista é só o brilho máximo e ocupa 6,6% da área dourada. O corpo

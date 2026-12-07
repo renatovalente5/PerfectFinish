@@ -506,6 +506,7 @@ function pagina({ url, titulo, descricao, corpo, migalhas = [], servico = null, 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descricao)}">
 ${indexar ? `<link rel="canonical" href="${canonico}">` : ""}
