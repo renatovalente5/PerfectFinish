@@ -4,7 +4,8 @@ Site do **Perfect Finish Studio** — estúdio de customização automóvel em
 Leiria: tira mossas sem pintura, películas solares, PPF, envelopamento e car
 detail.
 
-- **Site:** <https://renatovalente5.github.io/PerfectFinish/>
+- **Site:** <https://perfectfinishstudio.pt> — desde 14 dez 2026 num Worker da Cloudflare só de ficheiros
+  (`perfectfinish-site`), publicado pelo `.github/workflows/publicar.yml` (já não é o GitHub Pages)
 - **Backoffice:** <https://backoffice.perfectfinishstudio.pt> — o painel próprio do site
   (repositório privado `perfectfinish-painel`), que substituiu o Pages CMS
 - **Plano e decisões:** [`PLANO.md`](PLANO.md)

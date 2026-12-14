@@ -1,3 +1,18 @@
+# A PUBLICAÇÃO do site do Perfect Finish Studio num Worker da Cloudflare só de ficheiros (perfectfinish-site, na
+# rota perfectfinishstudio.pt/*), desde 14 dez 2026. Nenhum site do Renato fica no GitHub Pages (decisão de 14 dez
+# 2026): o Pages serviu-o até aí.
+#
+# A Cloudflare: o segredo CLOUDFLARE_API_TOKEN e as variáveis CLOUDFLARE_ACCOUNT_ID e CLOUDFLARE_ZONE_ID (Settings →
+# Secrets and variables → Actions). O endereço do site continua a sair do CNAME do repositório (scripts/gerar.mjs).
+#
+# DOIS JOBS: o «construir» (sem segredos: confere, gera, audita e embrulha a _site num artefacto) e o «publicar» (só
+# ele tem o token: sem checkout, confere o embrulho, escreve a configuração do wrangler aqui e publica). Um commit no
+# repositório nunca chega ao token por outro caminho.
+#
+# O PAINEL (backoffice.perfectfinishstudio.pt) segue as corridas deste ficheiro pelo NOME (publicar.yml): o job
+# «publicar» acabado bem quer dizer «publicado», e os passos «Conferir o conteúdo», «Gerar o site», «Verificar a
+# responsividade do CSS» e «Auditar antes de publicar» dizem-lhe se a falha está nos dados. Não se mudam sem mudar
+# o painel.
 name: Publicar
 
 # Publica a cada envio para a branch principal, e também à mão pelo separador
@@ -12,24 +27,25 @@ on:
         description: 'Era o que o Pages CMS enviava; o painel não o envia. Não é preciso preencher.'
         required: false
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
-# Não cancela uma publicação a meio: o GitHub Pages não gosta de artefactos
-# interrompidos e pode ficar com o site em estado inconsistente.
+# Não cancela uma publicação a meio: a que está a correr acaba, e a seguinte
+# espera por ela (o painel conta com isto).
 concurrency:
-  group: pages
+  group: publicar
   cancel-in-progress: false
 
 jobs:
   construir:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -67,17 +83,68 @@ jobs:
       - name: Auditar antes de publicar
         run: node scripts/auditar.mjs
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      # O que o GitHub Pages fazia sozinho (/loja → /loja/, a pasta serve o
+      # index.html dela) passa a estar no _redirects.
+      - name: Preparar para a Cloudflare
+        run: bash scripts/preparar-cloudflare.sh _site
+      - name: Embrulhar o site
+        run: tar -czf site.tgz -C _site .
+      - name: Guardar o site construído
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          path: ./_site
+          name: site
+          path: site.tgz
+          if-no-files-found: error
+          retention-days: 7
 
   publicar:
     needs: construir
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publicacao.outputs.page_url }}
+    permissions: {}
     steps:
-      - id: publicacao
-        uses: actions/deploy-pages@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Buscar o site construído
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+      - name: Preparar o site
+        env:
+          ZONA_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+        run: |
+          set -euo pipefail
+          test "$(ls -A)" = "site.tgz" || { echo "o artefacto traz mais do que o site.tgz: $(ls -A | tr '\n' ' ')"; exit 1; }
+          tar -tzf site.tgz > nomes.txt
+          tar -tvzf site.tgz > tipos.txt
+          if grep -Eq '(^/|(^|/)\.\.(/|$))' nomes.txt; then echo "caminhos proibidos no embrulho"; exit 1; fi
+          if grep -Evq '^[-d]' tipos.txt; then echo "ligações ou ficheiros especiais no embrulho"; grep -Ev '^[-d]' tipos.txt; exit 1; fi
+          rm nomes.txt tipos.txt
+          mkdir _site && tar -xzf site.tgz -C _site && rm site.tgz
+          test -f _site/index.html  || { echo "FALTA _site/index.html"; exit 1; }
+          test -f _site/404.html    || { echo "FALTA _site/404.html"; exit 1; }
+          test -f _site/_redirects  || { echo "FALTA _site/_redirects"; exit 1; }
+          test -z "$(find _site -name '*.md')" || { echo ".md NÃO devia ser publicado"; exit 1; }
+          for x in .git .github scripts data _fonte _dev legal-comum worker node_modules wrangler.json wrangler.jsonc wrangler.toml .dev.vars .env .pages.yml; do
+            test ! -e "_site/$x" || { echo "$x NÃO devia ser publicado"; exit 1; }
+          done
+          [[ "${ZONA_ID:-}" =~ ^[0-9a-f]{32}$ ]] || { echo "CLOUDFLARE_ZONE_ID em falta ou não parece um id de zona"; exit 1; }
+          cat > wrangler.json <<JSON
+          {
+            "name": "perfectfinish-site",
+            "compatibility_date": "2026-12-01",
+            "assets": { "directory": "./_site", "html_handling": "none", "not_found_handling": "404-page" },
+            "routes": [ { "pattern": "perfectfinishstudio.pt/*", "zone_id": "$ZONA_ID" } ],
+            "workers_dev": false,
+            "preview_urls": false
+          }
+          JSON
+          cat wrangler.json
+          echo "ok: $(find _site -type f | wc -l | tr -d ' ') ficheiros"
+      - name: Publicar na Cloudflare
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.145.0'
+          command: deploy --config wrangler.json
