@@ -273,12 +273,14 @@ function fornecedorDoEmail(email = "") {
   if (/^sapo\.pt$/.test(dominio)) return "sapo";
   return dominio ? "outro" : undefined;
 }
-/* Quem recebe dados a propósito deste site: o GitHub Pages aloja-o; o mapa é
+/* Quem recebe dados a propósito deste site: a Cloudflare aloja-o (desde 14 dez
+   2026) e tem o DNS do domínio; o mapa é
    da Google e só carrega depois do clique; o WhatsApp, o Instagram e o
    Facebook são da Meta; o email é o da caixa do estúdio. Sem analytics, sem
    formulários, sem pagamentos. */
 const DESTINATARIOS = {
-  alojamento: "github-pages",
+  alojamento: "cloudflare",
+  dns: "cloudflare",
   mapas: "google",
   whatsapp: true,
   instagram: Boolean(D.contactos.instagram),
@@ -1288,7 +1290,7 @@ newsletter, não usa cookies e não tem ferramentas de estatísticas ou de publi
 aqui não nos deixa dados pessoais nenhuns.</p>
 
 <h2>Registos do servidor</h2>
-<p>O site é alojado no GitHub Pages (GitHub, Inc.). Como qualquer servidor web, o alojamento
+<p>O site é alojado na Cloudflare (Cloudflare, Inc.). Como qualquer servidor web, o alojamento
 regista tecnicamente os pedidos que recebe, incluindo o endereço IP, por motivos de segurança e
 de funcionamento. Não temos acesso a esses registos nem os usamos.</p>
 
@@ -1337,8 +1339,8 @@ obrigação legal. Não vendemos nem cedemos dados pessoais a ninguém para fins
  serviço, também enquanto durar a garantia do trabalho.</li>
  <li>Testemunhos de clientes: enquanto estiverem publicados, até nos pedir que os retiremos.</li>
  <li>A autorização do mapa: só no seu navegador, até a retirar.</li>
- <li>Registos técnicos do alojamento: guardados pelo GitHub, nos prazos da política de
- privacidade do GitHub; não temos acesso a eles.</li>
+ <li>Registos técnicos do alojamento: guardados pela Cloudflare, nos prazos da política de
+ privacidade da Cloudflare; não temos acesso a eles.</li>
 </ul>
 
 <h2>Os seus direitos</h2>
