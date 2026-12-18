@@ -24,7 +24,7 @@ import { createHash } from "node:crypto";
 import {
   VERSAO as VERSAO_LEGAL, livroReclamacoes, livroCss, destinatariosHtml, direitosHtml, frasesPrivacidade,
   textoSemCookies, textoDefinicoesCookies, prazos, GARANTIA_BENS, GARANTIA_SERVICOS, GARANTIA_COMERCIAL_NOTA,
-  verificarProduto,
+  verificarProduto, notaChamada,
 } from "../legal-comum/index.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -101,6 +101,13 @@ const TEL_TXT = D.contactos.telefone_texto;
 /* Por lei, junto de cada número de telemóvel visível. Está numa constante para
    não haver hipótese de ficar um bloco sem ele. */
 const CUSTO = "(Chamada para a rede móvel nacional)";
+/* O telefone do CNIACC, a entidade de litígios de consumo que a Informação legal nomeia: não é do estúdio, mas é um
+   número que se vê, e o custo da chamada vem junto de cada um (DL 59/2021, art. 3.º). É um fixo (253…): a nota sai da
+   legal-comum, na mesma forma do resto do site, e a auditoria confere-a. */
+const CNIACC_TEL = "253 619 607";
+const NOTA_CNIACC = notaChamada(CNIACC_TEL, { frase: "com-a" });
+if (!NOTA_CNIACC) throw new Error(`O telefone do CNIACC (${CNIACC_TEL}) não é um número português reconhecido: sem ele não há nota do custo da chamada.`);
+const CUSTO_CNIACC = `(${NOTA_CNIACC})`;
 
 const zap = (texto) =>
   `https://wa.me/${D.contactos.whatsapp}?text=${encodeURIComponent(texto)}`;
@@ -1233,7 +1240,7 @@ alternativa de litígios, nos termos da Lei n.º 144/2015, de 8 de setembro.</p>
 <p>A entidade competente é o <strong>CNIACC — Centro Nacional de Informação e Arbitragem de
 Conflitos de Consumo</strong>:</p>
 <p>Rua D. Afonso Henriques, n.º 1, 4700-030 Braga<br>
-Telefone: 253 619 607<br>
+Telefone: ${CNIACC_TEL} ${CUSTO_CNIACC}<br>
 <a href="https://www.cniacc.pt/" target="_blank" rel="noopener noreferrer">www.cniacc.pt</a></p>
 <p>Mais informação em <a href="https://www.consumidor.gov.pt/" target="_blank" rel="noopener noreferrer">Portal do Consumidor</a>.</p>
 

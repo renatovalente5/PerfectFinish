@@ -211,6 +211,11 @@ for (const caminho of paginas) {
       if (rotuloRe && !rotuloRe.test(texto)) falha(`${nome}: sem ${rotulo}`);
       if (formaRe && !formaRe.test(texto)) falha(`${nome}: sem ${rotulo} (nada com essa forma na página)`);
     }
+    /* Os números de entidades de fora (o CNIACC) também se veem: um «Telefone: 2xx xxx xxx» (fixo) leva logo a seguir
+       «(Chamada para a rede fixa nacional)». O dos telemóveis, o do estúdio, confere-se acima, para a página toda. */
+    for (const m of texto.matchAll(/Telefone:\s*(2\d{2}\s?\d{3}\s?\d{3})(?!\d)(.{0,60})/g)) {
+      if (!/^\s*\(Chamada para a rede fixa nacional\)/.test(m[2])) falha(`${nome}: o telefone fixo ${m[1]} sem «(Chamada para a rede fixa nacional)» logo a seguir`);
+    }
     const nifDados = String(definicoes.empresa?.nif ?? "").replace(/\D/g, "");
     if (nifDados.length !== 9) falha(`data/definicoes.json: NIF inválido («${definicoes.empresa?.nif ?? ""}»)`);
   }
