@@ -1281,20 +1281,23 @@ apenas para identificar o trabalho realizado.</p>`
 const politicaPrivacidade = () => paginaTexto(
   "/politica-de-privacidade/",
   "Política de Privacidade | Perfect Finish Studio",
-  "Como o Perfect Finish Studio trata os seus dados pessoais. Este site não recolhe dados nem usa cookies.",
+  "Como o Perfect Finish Studio trata os seus dados pessoais. Este site não recolhe dados pessoais nem usa cookies.",
   "Política de Privacidade",
   /* A data é a da última mudança do TEXTO, escrita à mão — e não a do dia de
      cada publicação, que mudava a cada gravação no painel sem nada mudar. Quem
      mudar o texto desta política muda também esta data. */
-  `<p>Última atualização: 22 de outubro de 2026.</p>
+  `<p>Última atualização: 22 de dezembro de 2026.</p>
 
 <h2>Quem é o responsável</h2>
 ${IDENT}
 
 <h2>O que este site recolhe</h2>
-<p><strong>Nada.</strong> Este site não tem formulários, não tem conta de utilizador, não tem
-newsletter, não usa cookies e não tem ferramentas de estatísticas ou de publicidade. Ao navegar
-aqui não nos deixa dados pessoais nenhuns.</p>
+<p><strong>Nada sobre si.</strong> Este site não tem formulários, não tem conta de utilizador, não tem
+newsletter, não usa cookies e não tem publicidade. Ao navegar aqui não nos deixa dados pessoais
+nenhuns.</p>
+<p>Para saber quantas visitas o site tem, contamos as páginas vistas no próprio site, sem guardar nada
+no seu navegador nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o
+país. Fundamento: o nosso interesse legítimo (artigo 6.º, n.º 1, alínea f) do RGPD).</p>
 
 <h2>Registos do servidor</h2>
 <p>O site é alojado na Cloudflare (Cloudflare, Inc.). Como qualquer servidor web, o alojamento
@@ -1358,15 +1361,20 @@ art. 12.º, n.º 3). Se entender que não respeitámos os seus direitos, pode ap
 de Proteção de Dados</a>.</p>`}`
 );
 
+/* Sem o «nem lê nada» da biblioteca: contam-se as visitas, e a privacidade di-lo. */
+const SEM_COOKIES = textoSemCookies({ comMapa: true, textoBotao: "Carregar o mapa", textoRetirar: "Deixar de carregar o mapa" })
+  .replace("cookies nem lê nada do seu aparelho", "nada no seu aparelho");
+
 const politicaCookies = () => paginaTexto(
   "/politica-de-cookies/",
   "Cookies | Perfect Finish Studio",
   "Este site não utiliza cookies. Explicamos o que guardamos e porquê.",
   "Cookies",
   `<h2>Este site não usa cookies</h2>
-<p>${esc(textoSemCookies({ comMapa: true, textoBotao: "Carregar o mapa", textoRetirar: "Deixar de carregar o mapa" }))}</p>
+<p>${esc(SEM_COOKIES)}</p>
 <p>Não há cookies de publicidade, de estatísticas nem de redes sociais. Não usamos Google
-Analytics nem nenhuma ferramenta equivalente.</p>
+Analytics: as visitas contam-se no próprio site, sem guardar nada no seu navegador (ver a
+<a href="${u("/politica-de-privacidade/")}">Política de Privacidade</a>).</p>
 
 <h2>O mapa do Google</h2>
 <p>O <strong>mapa do Google</strong>, nos <a href="${u("/#contactos")}">Contactos</a>, é a única
