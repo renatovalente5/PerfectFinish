@@ -26,6 +26,7 @@ import {
   textoSemCookies, textoDefinicoesCookies, prazos, GARANTIA_BENS, GARANTIA_SERVICOS, GARANTIA_COMERCIAL_NOTA,
   verificarProduto, notaChamada,
 } from "../legal-comum/index.mjs";
+import { assinatura } from "./assinatura-r-digital.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SAIDA = join(RAIZ, "_site");
@@ -414,6 +415,7 @@ function rodape() {
    <p class="rodape__estado" id="preferencias-estado" role="status" hidden></p>
   </div>
  </div>
+ ${assinatura({ tom: "escuro" })}
 </footer>`;
 }
 

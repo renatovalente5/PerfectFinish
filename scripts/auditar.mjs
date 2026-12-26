@@ -28,6 +28,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, extname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { conferirAssinatura } from "./assinatura-r-digital.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SAIDA = join(RAIZ, "_site");
@@ -174,6 +175,7 @@ for (const caminho of paginas) {
   if (!html.includes("livroreclamacoes.pt")) {
     falha(`${nome}: sem ligação para o Livro de Reclamações`);
   }
+  for (const e of conferirAssinatura(html)) falha(`${nome}: ${e}`);
   /* A peça da biblioteca legal-comum, no rodapé de todas as páginas, com o
      ícone («visível e destacado», DL 156/2005, art. 5.º-B). */
   if (!/<!-- legal-comum:livro v[\d.]+ --><a class="lr-[a-z]+" href="https:\/\/www\.livroreclamacoes\.pt\/inicio"[^>]*><svg class="lr-icone"/.test(html)) {
