@@ -1286,7 +1286,7 @@ const politicaPrivacidade = () => paginaTexto(
   /* A data é a da última mudança do TEXTO, escrita à mão — e não a do dia de
      cada publicação, que mudava a cada gravação no painel sem nada mudar. Quem
      mudar o texto desta política muda também esta data. */
-  `<p>Última atualização: 22 de dezembro de 2026.</p>
+  `<p>Última atualização: 26 de dezembro de 2026.</p>
 
 <h2>Quem é o responsável</h2>
 ${IDENT}
