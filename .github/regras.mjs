@@ -5,7 +5,7 @@
  *   · o painel, no browser (o erro aparece por baixo do campo, antes de gravar);
  *   · o Worker do painel, ao gravar (recusa os problemas NOVOS que não sejam
  *     lembretes).
- * O painel usa uma CÓPIA BYTE A BYTE deste ficheiro (estatico/js/regras.js no
+ * O painel usa uma CÓPIA BYTE A BYTE deste ficheiro (estatico/js/regras-do-site.js no
  * repositório perfectfinish-painel), com um teste de SHA-256 que falha se
  * divergirem. Por isso é um ES module puro: nenhum import, nada de node:*, fs,
  * process ou require. Corre tal e qual no browser, num Worker e no Node.
