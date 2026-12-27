@@ -32,7 +32,8 @@
  *     reescrito — memória correr-a-guarda-verdadeira), pela ordem do ficheiro.
  *     Ou a guarda pára e diz porquê, ou a publicação vai até ao fim — o
  *     gerador, a verificação do CSS e a AUDITORIA: nunca pára mais à frente
- *     sem explicação; e também sem o .pages.yml (o dia da troca);
+ *     sem explicação; e também sem o .pages.yml (o dia da troca). São os
+ *     passos do job que constrói (o outro só publica o que ele fez);
  *   · o publicar.yml: a guarda antes de tudo o que lê os dados, e nenhum passo
  *     grava no repositório (a cópia neutralizada nunca lá chega);
  *   · --neutralizar recusa-se a escrever no próprio repositório fora do CI;
@@ -395,7 +396,7 @@ secao('cada regra, com a classe certa');
     ['e-mail que não é e-mail', def((x) => { x.contactos.email = 'isto não é email'; }), 'avisa', 'definicoes:contactos.email:formato'],
     ['sem Instagram', def((x) => { delete x.contactos.instagram; }), 'avisa', 'definicoes:contactos.instagram'],
     ['Instagram sem https', def((x) => { x.contactos.instagram = 'http://instagram.com/x'; }), 'avisa', 'definicoes:contactos.instagram:formato'],
-    ['sem Facebook', def((x) => { delete x.contactos.facebook; }), 'avisa', 'definicoes:contactos.facebook', undefined, true],
+    ['Facebook sem https', def((x) => { x.contactos.facebook = 'facebook.com/x'; }), 'avisa', 'definicoes:contactos.facebook:formato'],
     ['WhatsApp sem o 351', def((x) => { x.contactos.whatsapp = x.contactos.whatsapp.slice(3); }), 'bloqueia', 'definicoes:contactos.whatsapp'],
     ['WhatsApp com espaços', def((x) => { x.contactos.whatsapp = '351 968 828 510'; }), 'bloqueia', 'definicoes:contactos.whatsapp'],
     ['sem a rua', def((x) => { delete x.morada.rua; }), 'bloqueia', 'definicoes:morada.rua'],
@@ -667,12 +668,13 @@ secao('--neutralizar e o repositório');
 /* ================================================================== */
 secao('o publicar.yml');
 {
-  const nomes = YAML.split('\n').map((l) => l.match(/^ {6}- (?:name: (.+)|uses: ([^@\s]+)@\S+)$/)).filter(Boolean).map((m) => m[1] || m[2]);
+  const nomes = doJob('construir').split('\n').map((l) => l.match(/^ {6}- (?:name: (.+)|uses: ([^@\s]+)@\S+(?:\s+#.*)?)$/)).filter(Boolean).map((m) => m[1] || m[2]);
   const i = (n) => nomes.indexOf(n);
   certo(i('Conferir o conteúdo') > 0 && i('Conferir o conteúdo') < i('Gerar o site') && i('Gerar o site') < i('Auditar antes de publicar'), 'a guarda corre antes de tudo o que lê os dados (o gerador e a auditoria lêem a cópia neutralizada)', nomes.join(' → '));
   certo(/node \.github\/guardas\.mjs --neutralizar \. /.test(passoDoYaml('Conferir o conteúdo')), 'e é a guarda a preparar a cópia (--neutralizar .)');
   certo(!/\bgit\s+(commit|push|add)\b/.test(YAML), 'nenhum passo grava no repositório: a cópia neutralizada nunca lá chega');
-  certo(/^permissions:\n {2}contents: read$/m.test(YAML), 'o job só lê o repositório (contents: read)');
+  certo(/^permissions: \{\}$/m.test(YAML) && /^ {4}permissions:\n {6}contents: read$/m.test(doJob('construir')) && /^ {4}permissions: \{\}$/m.test(doJob('publicar')) && !/secrets\./.test(doJob('construir')),
+    'o job que confere e gera só lê o repositório (contents: read) e não tem segredos; o que publica não lhe toca');
   certo(/^on:\n(?:\s*#.*\n)*\s+push:\n\s+branches: \[main\]\n\s+workflow_dispatch:/m.test(YAML) && !/^\s+(?:paths-ignore|paths):/m.test(YAML), 'corre em todos os pushes para o main, sem paths-ignore, e à mão (workflow_dispatch: o «Publicar outra vez» do painel)');
   certo(/^\s+publicar:\n\s+needs: construir/m.test(YAML), 'o job que publica chama-se «publicar» (o painel lê-o para saber se a corrida publicou)');
   certo(!/node\s+\.github\/test-guardas/.test(YAML), 'esta bateria não corre no CI (afirma coisas sobre os dados de hoje)');
@@ -681,10 +683,12 @@ secao('o publicar.yml');
 /* ================================================================== */
 secao('a mesma regra no site e no painel');
 {
-  const painel = resolve(RAIZ, '..', 'perfectfinish-painel', 'estatico', 'js', 'regras.js');
-  if (existsSync(painel)) {
+  /* (`PAINEL=<pasta>`: outra cópia do painel ao lado, por exemplo a de um ramo) */
+  const pasta = resolve(RAIZ, '..', process.env.PAINEL || 'perfectfinish-painel', 'estatico', 'js');
+  const painel = ['regras-do-site.js', 'regras.js'].map((f) => join(pasta, f)).find((f) => existsSync(f));
+  if (painel) {
     const h = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
-    certo(h(painel) === h(join(RAIZ, '.github', 'regras.mjs')), 'as regras do painel são uma cópia byte a byte das do site (cp .github/regras.mjs ../perfectfinish-painel/estatico/js/regras.js)');
+    certo(h(painel) === h(join(RAIZ, '.github', 'regras.mjs')), 'as regras do painel são uma cópia byte a byte das do site (cp .github/regras.mjs ../perfectfinish-painel/estatico/js/regras-do-site.js)');
   } else console.log('  · o painel não está ao lado (~/Websites/perfectfinish-painel): não se compara');
 }
 
@@ -697,6 +701,14 @@ process.exit(falhou ? 1 : 0);
 /* ------------------------------------------------------------------ */
 /* O publicar.yml, passo a passo                                       */
 /* ------------------------------------------------------------------ */
+/** O texto de um job do publicar.yml: «construir» (sem segredos: confere, gera, audita) ou «publicar» (o que tem o token). */
+function doJob(nome) {
+  const linhas = YAML.split('\n');
+  const i = linhas.indexOf(`  ${nome}:`);
+  if (i < 0) throw new Error(`o publicar.yml não tem o job «${nome}»`);
+  const j = linhas.findIndex((l, k) => k > i && /^ {2}\S/.test(l) && !/^ *#/.test(l));
+  return linhas.slice(i, j < 0 ? undefined : j).join('\n');
+}
 function passoDoYaml(nome) {
   const linhas = YAML.split('\n');
   const ind = (l) => l.match(/^ */)[0].length;
@@ -723,9 +735,10 @@ async function pontaAPonta() {
   try {
     for (const p of ['data', 'scripts', '.github', 'assets', 'CNAME', '.pages.yml', 'legal-comum']) execFileSync('cp', ['-c', '-R', join(RAIZ, p), join(base, p)]);
   } catch (e) { certo(false, 'o clone do repositório (cp -c, APFS)', String(e.message)); return; }
-  const nomes = YAML.split('\n').map((l) => l.match(/^ {6}- name: (.+)$/)).filter(Boolean).map((m) => m[1]);
+  /* Os do job que constrói. O embrulho (um tar da _site inteira) e o outro job não lêem os dados: ficam de fora. */
+  const nomes = doJob('construir').split('\n').map((l) => l.match(/^ {6}- name: (.+)$/)).filter(Boolean).map((m) => m[1]).filter((n) => n !== 'Embrulhar o site');
   const PASSOS = nomes.filter((n) => passoDoYaml(n)).map((n) => ({ nome: n, run: passoDoYaml(n) }));
-  certo(PASSOS.length === 4 && PASSOS[0].nome === 'Conferir o conteúdo' && PASSOS.at(-1).nome === 'Auditar antes de publicar', `${PASSOS.length} passos: ${PASSOS.map((p) => p.nome).join(' → ')}`);
+  certo(PASSOS.length === 5 && PASSOS[0].nome === 'Conferir o conteúdo' && PASSOS[3].nome === 'Auditar antes de publicar' && PASSOS.at(-1).nome === 'Preparar para a Cloudflare', `${PASSOS.length} passos: ${PASSOS.map((p) => p.nome).join(' → ')}`);
 
   const correrAsync = (cmd, args, { cwd, env }) => new Promise((res) => {
     const p = spawn(cmd, args, { cwd, env: { ...process.env, GITHUB_STEP_SUMMARY: '', GITHUB_ACTIONS: '', ...env } });

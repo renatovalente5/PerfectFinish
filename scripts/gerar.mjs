@@ -361,6 +361,10 @@ function cabecalho(atual) {
 </div>`;
 }
 
+/* O ícone de uma rede, no rodapé: sem o endereço dela nos dados, não aparece (um ícone que não leva a lado nenhum). */
+const rede = (icone, nome, endereco) => (String(endereco ?? "").trim()
+  ? `<a href="${esc(endereco)}" target="_blank" rel="noopener" aria-label="${nome} do Perfect Finish Studio">${svg(icone)}</a>` : "");
+
 function rodape() {
   const contacto = (icone, conteudo) =>
     `<li>${svg(icone)}<div>${conteudo}</div></li>`;
@@ -371,8 +375,8 @@ function rodape() {
     <img src="${u("/assets/img/marca/logotipo.svg")}" alt="Perfect Finish Studio" width="520" height="382" loading="lazy">
     <p>${esc(D.marca.descricao)}</p>
     <div class="redes">
-     <a href="${esc(D.contactos.instagram)}" target="_blank" rel="noopener" aria-label="Instagram do Perfect Finish Studio">${svg("instagram")}</a>
-     <a href="${esc(D.contactos.facebook)}" target="_blank" rel="noopener" aria-label="Facebook do Perfect Finish Studio">${svg("facebook")}</a>
+     ${rede("instagram", "Instagram", D.contactos.instagram)}
+     ${rede("facebook", "Facebook", D.contactos.facebook)}
      <a href="${zap("Olá!")}" target="_blank" rel="noopener" aria-label="WhatsApp do Perfect Finish Studio">${svg("zap")}</a>
     </div>
    </div>
@@ -507,7 +511,8 @@ function dadosEstruturados(pagina) {
       description: pagina.servico.resumo,
     });
   }
-  return JSON.stringify({ "@context": "https://schema.org", "@graph": grafo });
+  /* O «<» sai como \u003c: um texto dos dados com «</script» fechava o bloco a meio. */
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": grafo }).replace(/</g, "\\u003c");
 }
 
 /* ------------------------------------------------------------- estrutura */
@@ -606,6 +611,8 @@ function blocoAvaliacoes({ claro = false } = {}) {
    </figcaption>
   </figure>`;
   const nota = String(D.google.nota).replace(".", ",");
+  /* As estrelas são as da nota, arredondada (4,9 → 5; 4,2 → 4): eram sempre cinco, dissesse a nota o que dissesse. */
+  const ESTRELAS_DA_NOTA = Math.min(5, Math.max(0, Math.round(Number(D.google.nota) || 0)));
   const media = D.google.total === 1 ? "da avaliação" : `das ${D.google.total} avaliações`;
 
   return `<section class="seccao${claro ? " claro" : ""}" id="avaliacoes">
@@ -616,7 +623,7 @@ function blocoAvaliacoes({ claro = false } = {}) {
     <div class="nota__linha">
      <span class="nota__valor">${nota}</span>
      <div>
-      ${estrelas(5)}
+      ${estrelas(ESTRELAS_DA_NOTA)}
       <span class="nota__conta">${D.google.total} avaliações</span>
      </div>
     </div>
@@ -719,7 +726,7 @@ const azulejoInstagram = () => `<li class="montra__peca montra__ig">
   <a href="${esc(IG)}" target="_blank" rel="noopener">
    ${svg("instagram")}
    <span class="montra__convite">Mais no Instagram <span class="seta">→</span></span>
-   <span class="montra__conta-ig">@perfectfinish.pt</span>
+   <span class="montra__conta-ig">${esc(CONTA_IG)}</span>
   </a>
  </li>`;
 
@@ -840,6 +847,12 @@ function alturaFoto(nome) {
 }
 
 const IG = D.contactos.instagram;
+/* A conta («@perfectfinish.pt») sai do endereço: estava escrita à mão em três sítios, e mudá-lo no painel não a mudava.
+   Um endereço que não é o de uma conta diz-se como está, sem o https://. */
+const CONTA_IG = (() => {
+  const conta = /^https?:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9._]+)\/?(?:[?#].*)?$/i.exec(String(IG ?? "").trim())?.[1];
+  return conta ? `@${conta}` : String(IG ?? "").trim().replace(/^https?:\/\/(?:www\.)?/i, "").replace(/\/+$/, "");
+})();
 const ig = (texto, classe = "botao botao--linha") =>
   `<a class="${classe}" href="${esc(IG)}" target="_blank" rel="noopener">${svg("instagram")}${texto}</a>`;
 
@@ -927,7 +940,7 @@ function inicio() {
   <div class="painel-ig">
    <p>O portefólio completo vive no Instagram, com trabalho novo quase todos os dias.</p>
    ${ig("Ver tudo no Instagram <span class=\"seta\">→</span>")}
-   <p class="painel-ig__conta">@perfectfinish.pt</p>
+   <p class="painel-ig__conta">${esc(CONTA_IG)}</p>
   </div>
  </div>
 </section>
@@ -1150,7 +1163,7 @@ function blocoContactos() {
     </div></div>
     <div class="dado">${svg("instagram")}<div>
      <dt>Instagram</dt>
-     <dd><a href="${esc(IG)}" target="_blank" rel="noopener">@perfectfinish.pt</a></dd>
+     <dd><a href="${esc(IG)}" target="_blank" rel="noopener">${esc(CONTA_IG)}</a></dd>
     </div></div>
    </dl>
 

@@ -826,21 +826,21 @@ export function problemasDasDefinicoes(d, ctx = {}) {
     /* O telefone vai para os botões «Ligar», para o menu e para o rodapé de
        TODAS as páginas (tel:+351…): vazio, ou sem os 9 algarismos, partia-os. */
     const num = c.telefone;
-    if (vazio(num)) bloqueia('contactos.telefone', 'contactos', 'contactos.telefone', 'Preencha «Telefone (para ligar)»: é o botão «Ligar» de todas as páginas, e sem ele o site não é publicado.');
-    else if (typeof num !== 'string' || !/^[0-9]{9}$/.test(num)) bloqueia('contactos.telefone', 'contactos', 'contactos.telefone', '«Telefone (para ligar)» são nove algarismos seguidos, sem espaços (ex.: 912345678): sem isso o botão «Ligar» de todas as páginas não funciona, e o site não é publicado.');
+    if (vazio(num)) bloqueia('contactos.telefone', 'contactos', 'contactos.telefone', 'Preencha o telefone: é o botão «Ligar» de todas as páginas, e sem ele o site não é publicado.');
+    else if (typeof num !== 'string' || !/^[0-9]{9}$/.test(num)) bloqueia('contactos.telefone', 'contactos', 'contactos.telefone', 'O telefone são nove algarismos (ex.: 912 345 678): sem isso o botão «Ligar» de todas as páginas não funciona, e o site não é publicado.');
     else if (redeDoTelefone(num) !== 'movel') avisa('contactos.telefone:rede', 'contactos', 'contactos.telefone', 'O telefone tem de ser um telemóvel (começa por 91, 92, 93 ou 96): o site escreve junto dele «(Chamada para a rede móvel nacional)».');
     const txt = c.telefone_texto;
-    if (vazio(txt)) bloqueia('contactos.telefone_texto', 'contactos', 'contactos.telefone_texto', 'Preencha «Telefone (como aparece)»: é o número que se lê em todas as páginas, e sem ele o site não é publicado.');
-    else if (typeof txt !== 'string' || !RE_TELEFONE_TEXTO.test(txt) || txt.length > TAMANHOS.telefoneTexto) avisa('contactos.telefone_texto', 'contactos', 'contactos.telefone_texto', '«Telefone (como aparece)» só pode ter algarismos e espaços (ex.: 912 345 678).');
-    else if (typeof num === 'string' && /^[0-9]{9}$/.test(num) && txt.replace(/[^0-9]/g, '').replace(/^351(?=[0-9]{9}$)/, '') !== num) avisa('contactos.telefone_texto:outro', 'contactos', 'contactos.telefone_texto', '«Telefone (como aparece)» não é o mesmo número de «Telefone (para ligar)».');
+    if (vazio(txt)) bloqueia('contactos.telefone_texto', 'contactos', 'contactos.telefone_texto', 'Preencha o telefone: é o número que se lê em todas as páginas, e sem ele o site não é publicado.');
+    else if (typeof txt !== 'string' || !RE_TELEFONE_TEXTO.test(txt) || txt.length > TAMANHOS.telefoneTexto) avisa('contactos.telefone_texto', 'contactos', 'contactos.telefone_texto', 'O telefone só pode ter algarismos e espaços (ex.: 912 345 678).');
+    else if (typeof num === 'string' && /^[0-9]{9}$/.test(num) && txt.replace(/[^0-9]/g, '').replace(/^351(?=[0-9]{9}$)/, '') !== num) avisa('contactos.telefone_texto:outro', 'contactos', 'contactos.telefone_texto', 'O número que se lê no site não é o que o botão «Ligar» marca. Escreva o telefone outra vez.');
     /* O EMAIL É OBRIGATÓRIO POR LEI (DL 7/2004, art. 10.º): aparece na
        Informação legal e na Política de Privacidade. O WhatsApp não substitui. */
     if (vazio(c.email)) bloqueia('contactos.email', 'contactos', 'contactos.email', 'Preencha o e-mail: é obrigatório por lei (artigo 10.º do Decreto-Lei n.º 7/2004) — o WhatsApp não substitui —, e sem ele o site não é publicado.');
     else if (!emailValido(c.email)) avisa('contactos.email:formato', 'contactos', 'contactos.email', 'Este e-mail não parece estar certo (ex.: nome@gmail.com).');
     if (vazio(c.instagram)) avisa('contactos.instagram', 'contactos', 'contactos.instagram', 'Preencha o Instagram: é para lá que vão o «Ver tudo no Instagram», o azulejo da montra e o ícone do rodapé.');
     else if (!urlHttps(c.instagram)) avisa('contactos.instagram:formato', 'contactos', 'contactos.instagram', 'O Instagram é o endereço completo da página, a começar por https:// (ex.: https://www.instagram.com/perfectfinish.pt).');
-    if (vazio(c.facebook)) lembra('contactos.facebook', 'contactos', 'contactos.facebook', 'Sem o Facebook, o ícone do Facebook no rodapé não leva a lado nenhum.');
-    else if (!urlHttps(c.facebook)) avisa('contactos.facebook:formato', 'contactos', 'contactos.facebook', 'O Facebook é o endereço completo da página, a começar por https://.');
+    /* (sem o Facebook, o rodapé não mostra o ícone dele: não falta nada) */
+    if (!vazio(c.facebook) && !urlHttps(c.facebook)) avisa('contactos.facebook:formato', 'contactos', 'contactos.facebook', 'O Facebook é o endereço completo da página, a começar por https://.');
     /* O WHATSAPP (escondido no .pages.yml) é o de todos os botões «Pedir
        orçamento» e «Pedir por WhatsApp»: o dono não o muda no painel. */
     if (!(typeof c.whatsapp === 'string' && RE_WHATSAPP.test(c.whatsapp))) bloqueia('contactos.whatsapp', 'contactos', 'contactos.whatsapp', 'O número do WhatsApp dos botões não está certo (o 351 seguido de um telemóvel, sem espaços): sem ele os botões «Pedir orçamento» não funcionam, e o site não é publicado. Só o Renato o pode corrigir.');

@@ -284,6 +284,40 @@ secao('os testemunhos de clientes: só os autorizados');
 }
 
 /* ================================================================== */
+secao('o que o dono muda no painel muda em todo o lado (27 dez 2026)');
+{
+  /* A conta do Instagram estava escrita à mão em três sítios, o ícone do Facebook aparecia sem endereço nenhum, e as estrelas
+     do Google eram sempre cinco, dissesse a nota o que dissesse. */
+  const inicio = (w) => site(w, 'index.html');
+  const estrelas = (w) => { const h = inicio(w); const i = h.indexOf('class="nota__linha"'); const p = h.slice(i, h.indexOf('</section>', i)); const e = /<span class="estrelas"[^>]*aria-label="([^"]*)">([\s\S]*?)<\/span>/.exec(p);
+    return e ? [e[1], (e[2].match(/fill="currentColor"/g) ?? []).length] : null; };
+  const redes = (w) => [...(/<div class="redes">([\s\S]*?)<\/div>/.exec(inicio(w))?.[1] ?? '').matchAll(/<a href="([^"]*)"[^>]*aria-label="(\S+)/g)].map((m) => m[2]);
+
+  const hoje = clone();
+  const g = correr(hoje, 'gerar.mjs');
+  certo(g.status === 0 && (inicio(hoje).match(/@perfectfinish\.pt/g) ?? []).length === 3 && igual(estrelas(hoje), ['5 de 5 estrelas', 5]) && igual(redes(hoje), ['Instagram', 'Facebook', 'WhatsApp']),
+    'com os dados de hoje: a mesma conta nos três sítios, cinco estrelas (4,9) e os três ícones', [estrelas(hoje), redes(hoje)]);
+
+  const w = clone();
+  const def = lerJ(w, 'data/definicoes.json');
+  def.contactos.instagram = 'https://www.instagram.com/estudio.novo/?hl=pt'; def.contactos.facebook = ''; def.google.nota = 4.2;
+  def.marca.descricao = 'Um texto com </script><script>alert(1)</script> no meio.';
+  escreverJ(w, 'data/definicoes.json', def);
+  const g2 = correr(w, 'gerar.mjs');
+  const paginas = g2.status === 0 ? ['index.html', 'loja/index.html', 'informacao-legal/index.html', '404.html'].map((p) => site(w, p)).join('\n') : '';
+  certo((inicio(w).match(/@estudio\.novo/g) ?? []).length === 3 && !/@perfectfinish\.pt/.test(paginas), 'outro endereço do Instagram: a conta que se lê é a dele, nos três sítios', g2.saida.slice(-200));
+  certo(igual(redes(w), ['Instagram', 'WhatsApp']) && !/aria-label="Facebook/.test(paginas), 'sem o Facebook, o rodapé não mostra o ícone dele (não levava a lado nenhum)', redes(w));
+  certo(igual(estrelas(w), ['4 de 5 estrelas', 4]), 'com 4,2, quatro estrelas', estrelas(w));
+  certo(negocio(w).description === def.marca.descricao && correr(w, 'auditar.mjs').status === 0, 'um texto com «</script>» não parte os dados estruturados, e a auditoria passa');
+
+  /* Um endereço que não é o de uma conta diz-se como está. */
+  const w2 = clone();
+  const d2 = lerJ(w2, 'data/definicoes.json'); d2.contactos.instagram = 'https://linktr.ee/estudio/'; escreverJ(w2, 'data/definicoes.json', d2);
+  correr(w2, 'gerar.mjs');
+  certo((inicio(w2).match(/>linktr\.ee\/estudio</g) ?? []).length === 3, 'um endereço que não é uma conta do Instagram lê-se sem o https://');
+}
+
+/* ================================================================== */
 secao('a política de privacidade diz o que o site faz (a nota e os testemunhos)');
 {
   const politica = (w) => site(w, 'politica-de-privacidade/index.html').replace(/\s+/g, ' ');
