@@ -147,16 +147,15 @@ ls /tmp/pagescms/fields/core | node -e 'let t=[];process.stdin.on("data",d=>t.pu
 
 ## O que o cliente vê no backoffice
 
-Seis entradas, pela ordem do menu do painel (que tem ainda o Início, a
-Publicação, a Ajuda e a Conta):
+Seis entradas, pela ordem do menu do painel (que tem ainda o Início e a Conta):
 
 | | O que é | Onde aparece no site |
 |---|---|---|
 | **Trabalhos** | Um carro e as suas fotografias | As galerias que abrem nos azulejos dos serviços |
-| **Antes e depois** | Os comparadores | Secção «Antes e depois» — os dois primeiros à vista |
-| **Serviços** | Os treze serviços | Com fotografia = azulejo; sem = nome na lista |
-| **Avaliações** | A nota do Google e os testemunhos de clientes | Secção de avaliações (os testemunhos só com a autorização do cliente) |
 | **Loja** | Os produtos | Página da Loja |
+| **Serviços** | Os treze serviços | Com fotografia = azulejo; sem = nome na lista |
+| **Antes e depois** | Os comparadores | Secção «Antes e depois» — os dois primeiros à vista |
+| **Avaliações** | A nota do Google e os testemunhos de clientes | Secção de avaliações (os testemunhos só com a autorização do cliente) |
 | **Dados do estúdio** | Contactos, morada, horário, textos, dados legais | Todo o site |
 
 **Os campos técnicos não aparecem no painel**: coordenadas, endereços de mapa,
@@ -178,8 +177,8 @@ Em <https://backoffice.perfectfinishstudio.pt> entra-se com o email: o painel
 manda um código de 8 algarismos (de `painel@perfectfinishstudio.pt`), sem
 palavra-passe e sem conta no GitHub. Só entram os emails da lista do painel
 (`ADMINS`, no repositório do painel). As gravações chegam ao repositório pela
-GitHub App do painel, como commits «Painel: …». O ecrã «Ajuda» do painel diz o
-que fazer em cada caso, e a quem ligar numa avaria.
+GitHub App do painel, como commits «Painel: …». O Início do painel diz como está
+o site e o que há para corrigir; a Conta, a quem ligar numa avaria.
 
 ## Por preencher (depende do cliente)
 
