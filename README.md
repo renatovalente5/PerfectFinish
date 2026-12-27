@@ -197,7 +197,7 @@ auditoria passa a zero erros e zero avisos.
 2. **A morada.** Corrigida pelo cliente a 16 nov 2026: «Estrada nacional 242,
    armazem D 1193, C. Postal 2400-431, Barosa - Leiria» (antes estava «n.º 113 —
    Pavilhão D, 2400-446», uma leitura nossa de «Estr. Nacional 242 113»).
-3. **Preços da loja.** Estão todos como «Sob consulta». Os produtos foram
+3. **Preços da loja.** Nenhum tem preço, e a página não os dá como à venda. Foram
    propostos por nós; confirmar quais existem mesmo e a que preço (por lei,
    preço final com IVA).
 4. **Fotografias em falta:** interiores (não existe nenhuma em todo o acervo) e

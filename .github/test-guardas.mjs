@@ -452,7 +452,7 @@ secao('cada regra, com a classe certa');
     ['uma fotografia nova do painel no trabalho', trab(T, (t) => { t.fotos.push('assets/img/obras/ferrari-roma-1a2b3c4d.jpg'); }), comSolta],
     ['despublicado sem fotografias', trab(T, (t) => { t.fotos = []; t.publicado = false; })],
     ['sem ordem', trab(T, (t) => { delete t.ordem; })],
-    ['preço vazio (null) fica «Sob consulta»', prod(P, (p) => { p.preco = null; })],
+    ['preço vazio (null): a loja não mostra preço', prod(P, (p) => { p.preco = null; })],
     ['preço com duas casas', prod(P, (p) => { p.preco = 24.5; })],
     ['produto com uma fotografia nova do painel', prod(P, (p) => { p.foto = 'assets/img/loja/shampoo-ph-neutro-1a2b3c4d.jpg'; }), comSolta],
     ['produto com a fotografia de outro produto', prod(P, (p) => { p.foto = FOTO_LOJA; })],

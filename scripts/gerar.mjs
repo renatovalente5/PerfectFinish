@@ -295,10 +295,11 @@ const DESTINATARIOS = {
   facebookPage: Boolean(D.contactos.facebook),
   email: fornecedorDoEmail(D.contactos.email),
   emailNome: D.contactos.email ? `fornecedor do email ${String(D.contactos.email).split("@")[1]}` : undefined,
+  manutencao: { nome: "R-Digital" },
 };
 
 /* A guarda das fichas da Loja, em modo AVISAR: nunca esconde um produto nem
-   pára a publicação — só diz. Hoje os produtos estão «Sob consulta» (sem
+   pára a publicação — só diz. Hoje os produtos estão sem preço (sem
    preço), e o preço é do cliente. No GitHub Actions sai como ::warning. */
 function avisarProdutos(produtos) {
   const avisos = [];
@@ -901,7 +902,7 @@ function inicio() {
   <div class="cabeca-seccao">
    <p class="sobrescrito">Antes e depois</p>
    <h2>Arraste para ver a diferença</h2>
-   <p>O mesmo carro, o mesmo enquadramento. Só muda o que fizemos.</p>
+   <p>O mesmo carro. Só muda o que fizemos.</p>
   </div>
   <div class="pares">${PARES.slice(0, 2).map(comparador).join("")}</div>
   <!-- Os restantes atrás de um <details>, e NÃO atrás de um botão em
@@ -1082,9 +1083,9 @@ function loja() {
   <span class="produto__familia">${esc(p.familia)}</span>
   <h3>${esc(p.nome)}</h3>
   <p>${esc(p.descricao)}</p>
-  <span class="produto__preco">${p.preco ? `${precoEmEuros(p.preco)} €<small>IVA incluído · ${esc(p.formato)}</small>` : `Sob consulta<small>${esc(p.formato)}</small>`}</span>
+  <span class="produto__preco">${p.preco ? `${precoEmEuros(p.preco)} €<small>IVA incluído · ${esc(p.formato)}</small>` : `<small>${esc(p.formato)}</small>`}</span>
  </div>
- <a class="botao botao--linha" href="${zap(`Olá! Tenho interesse no produto: ${p.nome} (${p.formato}). Pode dizer-me o preço e a disponibilidade?`)}" target="_blank" rel="noopener">Pedir por WhatsApp <span class="seta">→</span></a>
+ <a class="botao botao--linha" href="${zap(`Olá! Vi no site o produto: ${p.nome} (${p.formato}). Têm?`)}" target="_blank" rel="noopener">Perguntar por WhatsApp <span class="seta">→</span></a>
 </article>`;
 
   const corpo = `<section class="seccao" style="padding-top:var(--e-7)">
@@ -1092,22 +1093,22 @@ function loja() {
   <div class="cabeca-seccao">
    <p class="sobrescrito">Loja</p>
    <h1 class="titulo-pagina">Produtos que<br>usamos no estúdio</h1>
-   <p>O que temos à venda ao balcão. Escolha o produto e fale connosco — dizemos-lhe o preço, a disponibilidade e como se usa.</p>
+   <p>Pergunte-nos pelo produto que procura: dizemos-lhe se o temos, a marca e como se usa.</p>
   </div>
   <div class="aviso" style="margin-bottom:var(--e-7)">
-   <strong>Como funciona:</strong> esta página é uma montra. Não há compra nem pagamento no site.
-   Ao carregar em «Pedir por WhatsApp» abre uma conversa connosco com o produto já indicado;
-   combinamos aí o preço, a disponibilidade e a entrega, e a venda é fechada presencialmente no estúdio.
+   <strong>Como funciona:</strong> não há compra nem pagamento no site.
+   «Perguntar por WhatsApp» abre uma conversa connosco, com o produto já indicado.
+   Se o quiser comprar, compra-o no estúdio.
   </div>
   <div class="produtos">${PRODUTOS.map(cartao).join("")}</div>
  </div>
 </section>
-${CTA("Não encontra o que procura?", "Trabalhamos com mais marcas e formatos do que os que estão aqui. Pergunte-nos.")}`;
+${CTA("Não encontra o que procura?", "Pergunte-nos.")}`;
 
   return pagina({
     url: "/loja/",
     titulo: "Loja — Produtos de Detailing | Perfect Finish Studio Leiria",
-    descricao: "Shampoo, selantes, descontaminantes e acessórios de detailing no Perfect Finish Studio, em Leiria. Peça por WhatsApp.",
+    descricao: "Shampoo, selantes, descontaminantes e acessórios de detailing no Perfect Finish Studio, em Leiria. Pergunte por WhatsApp.",
     corpo,
     migalhas: [{ nome: "Loja", url: "/loja/" }],
   });
@@ -1258,10 +1259,9 @@ nossa é entregue por escrito, no orçamento ou na fatura do trabalho, com a dur
 cobre.</p>
 
 <h2>A nossa loja</h2>
-<p>A página <a href="${u("/loja/")}">Loja</a> é uma <strong>montra</strong>. Não é possível comprar nem pagar
-através deste site. Ao carregar em «Pedir por WhatsApp» inicia uma conversa connosco; o preço, a
-disponibilidade e a entrega são combinados nessa conversa e a venda é concluída presencialmente
-no estúdio. Não se trata, por isso, de um contrato celebrado à distância.</p>
+<p>A página <a href="${u("/loja/")}">Loja</a> mostra produtos, mas não os vende: neste site não é possível comprar
+nem pagar. «Perguntar por WhatsApp» inicia uma conversa connosco. A compra, se a quiser fazer, é
+feita no estúdio, e por isso não é um contrato celebrado à distância.</p>
 
 <h2>Preços</h2>
 <p>Os preços que venham a ser indicados neste site são preços finais, com IVA incluído à taxa
@@ -1270,9 +1270,13 @@ legal em vigor, nos termos do Decreto-Lei n.º 138/90, de 26 de abril.</p>
 <h2>Películas solares</h2>
 <p>A aplicação de películas em vidros de veículos está sujeita aos limites de transmissão
 luminosa fixados no Decreto-Lei n.º 40/2003, de 11 de março, e regulamentação conexa:
-<strong>mínimo de 75% no para-brisas</strong> e <strong>70% nos vidros laterais à frente do
-condutor</strong>. Não aplicamos películas que façam o veículo descer abaixo destes valores nesses
+<strong>mínimo de 75% no para-brisas</strong> e <strong>70% nos vidros da frente</strong> (os que ficam
+à frente do pilar B). Não aplicamos películas que façam o veículo descer abaixo destes valores nesses
 vidros.</p>
+<p>A película tem de ter marca de homologação. Depois de aplicada, o carro só pode circular se for
+aprovado numa <strong>inspeção extraordinária</strong>, num centro de inspeção da categoria B, e a
+película tem de ficar indicada no certificado de matrícula (artigos 21.º e 25.º do regulamento
+anexo ao Decreto-Lei n.º 40/2003, na redação do Decreto-Lei n.º 392/2007).</p>
 
 <h2>Propriedade intelectual</h2>
 <p>As fotografias de trabalhos publicadas neste site são da autoria do Perfect Finish Studio. As
@@ -1331,7 +1335,7 @@ O mapa sai na hora e a sua escolha é apagada do navegador.</p>
 <h2>WhatsApp e telefone</h2>
 <p>Se nos contactar por WhatsApp ou por telefone, tratamos os dados que nos der (nome, contacto,
 o que descrever sobre o carro) para lhe responder e para prestar o serviço. Fundamento: diligências
-pré-contratuais e execução do contrato (artigo 6.º, n.º 1, alíneas b) do RGPD). O WhatsApp é um
+pré-contratuais e execução do contrato (artigo 6.º, n.º 1, alínea b) do RGPD). O WhatsApp é um
 serviço da Meta Platforms Ireland Ltd. e o seu uso rege-se pelos termos da Meta.</p>
 
 <h2>Com quem partilhamos os dados</h2>

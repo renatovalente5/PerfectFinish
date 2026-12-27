@@ -43,7 +43,7 @@
   "google": {
     "perfil": "https://www.google.com/maps?cid=16767504117327010045",
     "nota": 4.9,
-    "total": 94,
+    "total": 112,
     "endpoint": "",
     "incorporar": "https://www.google.com/maps?q=39.7481277,-8.838489&z=16&output=embed"
   },

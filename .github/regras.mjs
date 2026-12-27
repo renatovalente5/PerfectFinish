@@ -570,10 +570,10 @@ export function problemasDoProduto(p, ctx = {}) {
   conferirTexto(out, base, { valor: p.descricao, chave: ch('descricao'), campo: 'descricao', rotulo: R.descricao, max: TAMANHOS.descricao, linha: false });
   conferirTexto(out, base, { valor: p.formato, chave: ch('formato'), campo: 'formato', rotulo: R.formato, max: TAMANHOS.formato });
 
-  /* O PREÇO: vazio (null) é «Sob consulta» — o gerador mostra-o com qualquer
+  /* O PREÇO: vazio (null), a loja não mostra preço — e o mesmo com qualquer
      valor falso, 0 incluído. Com um valor, é o preço final com IVA. */
   conferirNumero(out, base, { valor: p.preco, chave: ch('preco'), campo: 'preco', rotulo: R.preco, limites: LIMITES.preco, casas: 2,
-    mensagem: `O preço é só o número, sem € (ex.: 18 ou 24,50), de 0 a ${LIMITES.preco[1]} €. Vazio fica «Sob consulta».` });
+    mensagem: `O preço é só o número, sem € (ex.: 18 ou 24,50), de 0 a ${LIMITES.preco[1]} €. Vazio, a loja não mostra preço.` });
 
   /* A FOTOGRAFIA: sem nenhuma, o cartão do produto ficava com uma imagem
      partida — e a auditoria do site travava a publicação inteira. O produto

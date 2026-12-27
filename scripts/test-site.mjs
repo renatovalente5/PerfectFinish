@@ -22,7 +22,7 @@
  *     cortava-a no macOS: esta bateria falhava às vezes, a correr ao mesmo
  *     tempo que a test-guardas);
  *   · os preços da loja com duas casas decimais («12,50 €», «18,00 €»), e
- *     «Sob consulta» sem preço ou com 0;
+ *     sem preço ou com 0, só o formato (nunca «Sob consulta»);
  * e as de 11 out 2026 (decisão do Renato):
  *   · os testemunhos de clientes: só aparecem os que o cliente autorizou, com
  *     o nome próprio e a inicial do apelido, sem data, e a nota por baixo diz
@@ -231,7 +231,7 @@ secao('os preços da loja com duas casas decimais');
   const loja = g.status === 0 ? site(w, 'loja/index.html') : '';
   const precoDe = (nome) => { const i = loja.indexOf(`<h3>${nome}</h3>`); return i < 0 ? null : (/class="produto__preco">([^<]*)</.exec(loja.slice(i))?.[1] ?? null); };
   const vistos = { cera: precoDe('Cera de Carnaúba'), jantes: precoDe('Limpa-Jantes'), shampoo: precoDe('Shampoo pH Neutro'), luva: precoDe('Luva de Lavagem'), quick: precoDe('Quick Detailer') };
-  certo(igual(vistos, { cera: '12,50 €', jantes: '18,00 €', shampoo: '9,90 €', luva: 'Sob consulta', quick: 'Sob consulta' }), 'na loja: 12,50 €, 18,00 € e 9,90 € (duas casas), e «Sob consulta» sem preço ou com 0', vistos);
+  certo(igual(vistos, { cera: '12,50 €', jantes: '18,00 €', shampoo: '9,90 €', luva: '', quick: '' }) && !/Sob consulta|à venda/i.test(loja), 'na loja: 12,50 €, 18,00 € e 9,90 € (duas casas); sem preço ou com 0, só o formato, e nunca «Sob consulta»', vistos);
   certo(correr(w, 'auditar.mjs').status === 0, 'e a auditoria passa');
 }
 
@@ -254,8 +254,8 @@ secao('os testemunhos de clientes: só os autorizados');
   certo(lerJ(w, 'data/avaliacoes.json').criticas.length === 0, 'a lista de hoje está vazia: só se guarda o que o cliente autorizou (o repositório é público)');
   const g = correr(w, 'gerar.mjs');
   const a = avaliacoes(w);
-  certo(g.status === 0 && /<span class="nota__valor">4,9<\/span>/.test(a) && /<span class="nota__conta">94 avaliações<\/span>/.test(a) && /Ver todas no Google/.test(a),
-    'com os dados de hoje: o cartão da nota (4,9, 94 avaliações, «Ver todas no Google»)', a.slice(0, 300) || g.saida);
+  certo(g.status === 0 && /<span class="nota__valor">4,9<\/span>/.test(a) && /<span class="nota__conta">112 avaliações<\/span>/.test(a) && /Ver todas no Google/.test(a),
+    'com os dados de hoje: o cartão da nota (4,9, 112 avaliações, «Ver todas no Google»)', a.slice(0, 300) || g.saida);
   certo(!/class="criticas"|class="critica"|avaliacoes__nota-legal/.test(a), 'e mais nada: nenhum testemunho, sem lista vazia e sem a nota dos testemunhos');
   certo(correr(w, 'auditar.mjs').status === 0, 'e a auditoria passa');
 
