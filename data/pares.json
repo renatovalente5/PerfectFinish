@@ -12,17 +12,6 @@
       "alt_depois": "A mesma pinça de travão pintada de vermelho, com o lettering destacado a branco"
     },
     {
-      "slug": "brembo",
-      "veiculo": "Pinça Brembo",
-      "servico": "Pintura de travão",
-      "antes": "assets/img/obras/par-brembo-antes-828.webp",
-      "depois": "assets/img/obras/par-brembo-depois-828.webp",
-      "ordem": 4,
-      "legenda": "Desmontagem, preparação e esmalte de alta temperatura numa pinça Brembo.",
-      "alt_antes": "Pinça de travão Brembo desgastada, antes da intervenção",
-      "alt_depois": "A mesma pinça Brembo pintada de vermelho, montada na jante"
-    },
-    {
       "slug": "amg-cla-45s",
       "veiculo": "Mercedes-AMG CLA 45 S",
       "servico": "Envelopamento",
@@ -43,6 +32,17 @@
       "legenda": "Cinzento de série a camaleão: a cor muda com a luz e a pintura fica protegida.",
       "alt_antes": "Audi Q7 S line no cinzento metalizado de fábrica",
       "alt_depois": "O mesmo Audi Q7 com película camaleão, em tons de lilás e turquesa"
+    },
+    {
+      "slug": "brembo",
+      "veiculo": "Pinça Brembo",
+      "servico": "Pintura de travão",
+      "antes": "assets/img/obras/par-brembo-antes-828.webp",
+      "depois": "assets/img/obras/par-brembo-depois-828.webp",
+      "ordem": 4,
+      "legenda": "Desmontagem, preparação e esmalte de alta temperatura numa pinça Brembo.",
+      "alt_antes": "Pinça de travão Brembo desgastada, antes da intervenção",
+      "alt_depois": "A mesma pinça Brembo pintada de vermelho, montada na jante"
     },
     {
       "slug": "mercedes-classe-a",
